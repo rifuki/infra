@@ -13,6 +13,10 @@ entryPoints:
           permanent: true
   websecure:
     address: ":443"
+  # Private: published on 127.0.0.1 only; `tailscale serve --tcp 443` forwards the tailnet to it.
+  # Serves *.vpn.rifuki.dev and *.dev.rifuki.dev, whose DNS points at tailnet addresses.
+  vpn:
+    address: ":8445"
 
 providers:
   docker:
@@ -22,6 +26,14 @@ providers:
     watch: true
 
 certificatesResolvers:
+  # Wildcard certificates for the private zones, by DNS challenge (CF_DNS_API_TOKEN).
+  cfdns:
+    acme:
+      email: admin@rifuki.dev
+      storage: /letsencrypt/acme-dns.json
+      dnsChallenge:
+        provider: cloudflare
+        resolvers: ["1.1.1.1:53", "1.0.0.1:53"]
   letsencrypt:
     acme:
       email: admin@rifuki.dev
